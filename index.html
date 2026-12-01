@@ -117,8 +117,30 @@ h1{white-space:nowrap;font:600 clamp(32px,10vw,56px)/1.05 "Fraunces",Georgia,ser
 /* ===== Hier die Songs eintragen (Türchen 1 bis 24) =====
    link: normaler Spotify-Teilen-Link, note: optionaler Text */
 const SONGS = {
-  1: { link: "https://open.spotify.com/track/1u7kQUb3lQcpHaYRfia13A?si=7259a7ebbe1a4cdc", note: "" },
-  2: { link: "https://open.spotify.com/track/5JYKaqxrlGN0QiKMTud8Yn?si=3d45ca4306354e08", note: "" },
+  1: { link: "https://open.spotify.com/track/1u7kQUb3lQcpHaYRfia13A?si=5f693f833d844f4a", note: "" },
+  2: { link: "https://open.spotify.com/track/5JYKaqxrlGN0QiKMTud8Yn?si=e4e92b7ab728491a", note: "" },
+  3: { link: "https://open.spotify.com/track/4yyDboGjMvnIkQ0Vp1zQjn?si=7b76cf2c9f874bb0", note: "" },
+  4: { link: "https://open.spotify.com/track/0uaLbV69w2lNntJucIq1jD?si=c01b5eba9ca54157", note: "" },
+  5: { link: "https://open.spotify.com/track/0XL9vPMDKSVAwYg3HELOYn?si=ad87bc3ad0564cd0", note: "" },
+  6: { link: "https://open.spotify.com/track/7yupIBOeHr52OKk2KDRTLf?si=d880100fa4d3421c", note: "" },
+  7: { link: "https://open.spotify.com/track/0TX14ARX1AD0w3vR5shKOT?si=f31ef583845846bb", note: "" },
+  8: { link: "https://open.spotify.com/track/1pjATX7sbd6Y4jMVqIvzHk?si=2c53eb6dd7d34502", note: "" },
+  9: { link: "https://open.spotify.com/track/62dD6AMgEvZq5OCHAZ7d9a?si=2456f6bb32f94ee5", note: "" },
+  10: { link: "https://open.spotify.com/track/2zwH1NlxBEpzVlvzXNHQso?si=00ee6b86b99e40b8", note: "" },
+  11: { link: "https://open.spotify.com/track/4O0sGJdqpHMaWz7KoVd7tb?si=8d8f541ce6a941f6", note: "" },
+  12: { link: "https://open.spotify.com/track/3sew3C5QUPdRg3Tzfw8M6a?si=92404337c32a415f", note: "" },
+  13: { link: "https://open.spotify.com/track/3gdewACMIVMEWVbyb8O9sY?si=256d2c0881434ca2", note: "" },
+  14: { link: "https://open.spotify.com/track/46SG7q244btTIPcJ88X8QF?si=af30c90d0afb40de", note: "" },
+  15: { link: "https://open.spotify.com/track/69WDQKaQPaxsNfH2btblKT?si=cf24333ed94d4669", note: "" },
+  16: { link: "https://open.spotify.com/track/0hhRcgj44eSsBCPL3dipwf?si=c4a8e86b42304e06", note: "" },
+  17: { link: "https://open.spotify.com/track/1DGaqkDcIYIBZSpW5vyoOL?si=a6604886335749ab", note: "" },
+  18: { link: "https://open.spotify.com/track/1FWb85YwO1Id4QTswEdTn6?si=7c98cb1a11c441ee", note: "" },
+  19: { link: "https://open.spotify.com/track/74jZhGv0fdLaf9q8AZZ15k?si=91b79e830911415b", note: "" },
+  20: { link: "https://open.spotify.com/track/5BS78s5zhQZVMBgSyIWPgR?si=7d9c775280c349b8", note: "" },
+  21: { link: "https://open.spotify.com/track/0nf9ADTFovOcFqAw0ON1f9?si=6baf73ba2ff24817", note: "" },
+  22: { link: "https://open.spotify.com/track/6tUHYkdmFD630aLVnvRQPv?si=73149d86d6aa4803", note: "" },
+  23: { link: "https://open.spotify.com/track/1Lk4bnEjunkkrG4hrtpRPd?si=67969c5f6c154c42", note: "" },
+  24: { link: "https://open.spotify.com/track/2kuUvBM7YTLesDbq3m7xAb?si=3accda4c1e2c4138", note: "" },
 };
 const YEAR = 2026;
 
@@ -130,14 +152,20 @@ const now = new Date();
 const unlocked = d => test || now >= new Date(YEAR, 11, d);
 const isToday = d => now.getFullYear()===YEAR && now.getMonth()===11 && now.getDate()===d;
 
+/* Testmodus speichert getrennt, damit er den echten Stand nicht beeinflusst.
+   ?reset setzt alle geöffneten Türchen zurück. */
+const KEY = test ? "jukebox-open-test" : "jukebox-open";
+if (new URLSearchParams(location.search).has("reset")) {
+  try { localStorage.removeItem("jukebox-open"); localStorage.removeItem("jukebox-open-test"); } catch(e) {}
+}
 let opened = [];
-try { opened = JSON.parse(localStorage.getItem("jukebox-open") || "[]"); } catch(e) {}
-const save = () => { try { localStorage.setItem("jukebox-open", JSON.stringify(opened)); } catch(e) {} };
+try { opened = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch(e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(opened)); } catch(e) {} };
 
 const note = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 3v11.6A3.5 3.5 0 1 0 11 18V8h8V3H9z"/></svg>';
 const grid = document.getElementById("grid");
 grid.innerHTML = ORDER.map(d => `
-  <div class="cell${[6,12,19,24].includes(d)?' big':''}${opened.includes(d)?' open':''}${isToday(d)?' today':''}" data-d="${d}">
+  <div class="cell${[6,12,19,24].includes(d)?' big':''}${opened.includes(d)&&unlocked(d)?' open':''}${isToday(d)?' today':''}" data-d="${d}">
     <div class="inside">${note}</div>
     <button class="door" type="button" aria-label="Türchen ${d}">${d}</button>
   </div>`).join("");
